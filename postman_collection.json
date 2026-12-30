@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Fuel route planner",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Coast to coast",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 200. Nine fuel stops.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Medium trip",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 200. One fuel stop.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Dallas, TX\",\n  \"finish\": \"Atlanta, GA\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Short trip by ZIP code",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 200. Fits in one tank, so there are no stops.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"60601\",\n  \"finish\": \"53202\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Coordinates",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 200. Seattle to Denver.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"47.6062,-122.3321\",\n  \"finish\": \"39.7392,-104.9903\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Map page",
+      "request": {
+        "method": "GET",
+        "description": "Expected: 200. Open this URL in a browser for the interactive map.",
+        "url": "{{base_url}}/api/route/map/?start=Dallas%2C%20TX&finish=Atlanta%2C%20GA"
+      }
+    },
+    {
+      "name": "Error: outside the USA",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 400 invalid_location.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Toronto, ON\",\n  \"finish\": \"Chicago, IL\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Error: gap in station data",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 422 fuel_data_gap. The price list barely covers California.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"San Diego, CA\",\n  \"finish\": \"Portland, OR\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Error: no road",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 422 no_route.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Honolulu, HI\",\n  \"finish\": \"Denver, CO\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Error: missing field",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 400 invalid_request.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Error: malformed JSON",
+      "request": {
+        "method": "POST",
+        "description": "Expected: 400 parse_error.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/route/",
+        "body": {
+          "mode": "raw",
+          "raw": "{not json"
+        }
+      }
+    }
+  ]
+}
