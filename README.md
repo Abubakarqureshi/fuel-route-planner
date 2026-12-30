@@ -25,7 +25,7 @@ Built with Django 6.1, Django REST Framework, NumPy and SciPy.
 
 ## Setup
 
-Requires Python 3.12 or newer.
+Requires Python 3.12 or newer. Developed and tested on Python 3.13.
 
 ```bash
 python3 -m venv .venv
@@ -37,6 +37,8 @@ python manage.py import_stations
 python manage.py runserver
 ```
 
+Then open http://127.0.0.1:8000/ for a short introduction and a sample trip.
+
 ## Usage
 
 ```bash
@@ -46,7 +48,16 @@ curl -X POST http://127.0.0.1:8000/api/route/ \
 ```
 
 `start` and `finish` each accept a city and state (`Chicago, IL`), a ZIP code (`60601`) or
-coordinates (`41.88,-87.63`).
+coordinates (`41.88,-87.63`). The trailing slash in the URL is optional.
+
+City names are flexible about:
+
+- **Case and spacing:** `chicago,il`
+- **State and country:** `Chicago, Illinois`, `Washington, D.C.`, `Chicago, IL, USA`
+- **Saint, Fort and Mount:** `St. Louis, MO` or `Saint Louis, MO`
+- **An added "City" or "City of":** `New York City, NY` or `City of Chicago, IL`. Names that really
+  end in "City", such as `Kansas City, MO`, are matched as they are.
+- **New York:** `NYC` and `New York City` also work without a state. Other cities need one.
 
 A shortened response:
 

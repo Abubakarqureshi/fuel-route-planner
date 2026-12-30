@@ -32,6 +32,31 @@ class GazetteerTests(SimpleTestCase):
             self.gazetteer.resolve("Saint Louis, MO").coordinates,
         )
 
+    def test_new_york_city_variants(self):
+        new_york = self.gazetteer.resolve("New York, NY")
+        for text in (
+            "New York City, NY",
+            "new york city, new york",
+            "City of New York, NY",
+            "NYC, NY",
+            "NYC",
+            "New York City",
+            "New York City, N.Y., USA",
+        ):
+            with self.subTest(text=text):
+                place = self.gazetteer.resolve(text)
+                self.assertEqual(place.coordinates, new_york.coordinates)
+                self.assertEqual(place.label.upper(), "NEW YORK, NY")
+
+    def test_city_variants_work_for_other_cities(self):
+        chicago = self.gazetteer.resolve("Chicago, IL")
+        self.assertEqual(self.gazetteer.resolve("City of Chicago, IL"), chicago)
+        self.assertEqual(self.gazetteer.resolve("Chicago City, IL"), chicago)
+
+    def test_names_that_really_end_in_city_are_kept(self):
+        self.assertEqual(self.gazetteer.resolve("Kansas City, MO").label, "Kansas City, MO")
+        self.assertNear(self.gazetteer.resolve("Oklahoma City, OK"), 35.47, -97.52)
+
     def test_zip_codes(self):
         self.assertNear(self.gazetteer.resolve("10001"), 40.75, -73.99)
         self.assertNear(self.gazetteer.resolve("10001-1234"), 40.75, -73.99)
@@ -52,6 +77,8 @@ class GazetteerTests(SimpleTestCase):
         cases = {
             "unknown city": "Nowhereville, TX",
             "missing state": "Chicago",
+            "nickname in another state": "NYC, CA",
+            "only an affix": "City, IL",
             "missing city": ", IL",
             "Canadian province": "Toronto, ON",
             "unknown ZIP": "00000",

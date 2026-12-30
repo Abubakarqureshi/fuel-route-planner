@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route planner</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 10vh auto; max-width: 40rem; padding: 0 1rem; }
+    pre { background: #f3f4f6; border-radius: 6px; overflow-x: auto; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Fuel route planner</h1>
+  <p>An API that plans a drive between two US locations and finds cost-effective places to buy fuel
+    along the way.</p>
+
+  <h2>Try it</h2>
+  <p><a href="{% url 'route-map' %}?start=New+York%2C+NY&amp;finish=Los+Angeles%2C+CA">See a sample
+    trip on the map</a>, or send a POST request to <code>{% url 'route' %}</code>:</p>
+  <pre>curl -X POST {{ api_url }} \
+  -H "Content-Type: application/json" \
+  -d '{"start": "Dallas, TX", "finish": "Atlanta, GA"}'</pre>
+
+  <h2>Documentation</h2>
+  <ul>
+    <li><a href="{{ repository_url }}#usage">API usage</a></li>
+    <li><a href="{{ repository_url }}#readme">README</a></li>
+    <li><a href="{{ repository_url }}/blob/main/postman_collection.json">Postman collection</a></li>
+  </ul>
+</body>
+</html>

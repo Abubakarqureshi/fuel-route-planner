@@ -1,6 +1,8 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.urls import reverse
+from django.views.generic import TemplateView
 from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,6 +17,19 @@ def _plan_from(data):
     request_serializer.is_valid(raise_exception=True)
     locations = request_serializer.validated_data
     return locations, serialize_trip(plan_trip(locations["start"], locations["finish"]))
+
+
+class HomeView(TemplateView):
+    """Introduce the API to anyone who opens the server's address in a browser."""
+
+    template_name = "planner/home.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            api_url=self.request.build_absolute_uri(reverse("route")),
+            repository_url=settings.REPOSITORY_URL,
+            **kwargs,
+        )
 
 
 class RouteView(APIView):

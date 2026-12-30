@@ -31,8 +31,8 @@ class RouteApiTests(TestCase):
         self.get_route = patcher.start()
         self.addCleanup(patcher.stop)
 
-    def post(self, data):
-        return self.client.post("/api/route/", data, content_type="application/json")
+    def post(self, data, path="/api/route/"):
+        return self.client.post(path, data, content_type="application/json")
 
     def test_returns_route_stops_and_cost(self):
         response = self.post(TRIP)
@@ -51,6 +51,21 @@ class RouteApiTests(TestCase):
         [stop] = body["fuel_stops"]
         self.assertEqual((stop["opis_id"], stop["gallons"], stop["cost"]), (2, 30, 90))
         self.get_route.assert_called_once()
+
+    def test_trailing_slash_is_optional(self):
+        with_slash, without_slash = self.post(TRIP), self.post(TRIP, path="/api/route")
+        self.assertEqual(with_slash.status_code, 200)
+        self.assertEqual(without_slash.status_code, 200)
+        self.assertEqual(with_slash.json(), without_slash.json())
+
+        for path in ("/api/route/map/", "/api/route/map"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path, TRIP).status_code, 200)
+
+    def test_new_york_city_is_accepted(self):
+        response = self.post({"start": "New York City, NY", "finish": "Denver, CO"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["start"]["name"], "New York, NY")
 
     def test_short_trip_is_still_charged_for_fuel_used(self):
         self.get_route.return_value = Route(100.0, 5400, ROAD)

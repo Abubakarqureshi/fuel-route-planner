@@ -84,6 +84,9 @@ LOGGING = {
     },
 }
 
+# Where the home page links for documentation
+REPOSITORY_URL = "https://github.com/Abubakarqureshi/fuel-route-planner"
+
 # Routing provider
 OSRM_BASE_URL = env.str("OSRM_BASE_URL", default="https://router.project-osrm.org")
 OSRM_TIMEOUT_SECONDS = env.float("OSRM_TIMEOUT_SECONDS", default=15.0)

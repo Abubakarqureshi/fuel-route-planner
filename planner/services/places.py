@@ -40,6 +40,13 @@ ZIP_PATTERN = re.compile(r"^(\d{5})(?:-\d{4})?$", re.ASCII)
 COUNTRY_SUFFIX_PATTERN = re.compile(r",?\s+(?:USA|U\.S\.A\.|US|U\.S\.|United States)$", re.I)
 ABBREVIATIONS = {"SAINT": "ST", "MOUNT": "MT", "FORT": "FT"}
 
+# "New York City" and "City of New York" both mean "New York".
+CITY_AFFIX_PATTERN = re.compile(r"^City of\s+|\s+City$", re.I)
+# Only New York needs special cases: an abbreviation that no rule could derive, and names that are
+# clear enough to be used without a state.
+CITY_NICKNAMES = {("NYC", "NY"): "New York"}
+IMPLIED_STATES = {"NYC": "NY", "NEW YORK CITY": "NY"}
+
 ACCEPTED_FORMATS = "Use 'City, ST', a 5-digit ZIP code or 'latitude,longitude'."
 
 
@@ -121,16 +128,25 @@ class Gazetteer:
                 return place
             raise InvalidLocation(f"'{text}' is not a known US ZIP code.")
 
+        if implied_state := IMPLIED_STATES.get(text.upper()):
+            text = f"{text}, {implied_state}"
+
         city, separator, state = (part.strip() for part in text.rpartition(","))
         if not separator or not city:
             raise InvalidLocation(f"Could not understand '{text}'. {ACCEPTED_FORMATS}")
-        state_code = STATE_CODES.get(state.upper())
+        state_code = STATE_CODES.get(state.upper().replace(".", ""))
         if state_code is None:
             raise InvalidLocation(f"'{state}' is not a US state. {ACCEPTED_FORMATS}")
-        coordinates = self.find_city(city, state_code)
-        if coordinates is None:
-            raise InvalidLocation(f"No city named '{city}' was found in {US_STATES[state_code]}.")
-        return Place(f"{city}, {state_code}", coordinates)
+
+        # The name as typed comes first, so that Kansas City and Oklahoma City stay themselves.
+        names = (
+            CITY_NICKNAMES.get((city.upper(), state_code), city),
+            CITY_AFFIX_PATTERN.sub("", city),
+        )
+        for name in names:
+            if coordinates := self.find_city(name, state_code):
+                return Place(f"{name}, {state_code}", coordinates)
+        raise InvalidLocation(f"No city named '{city}' was found in {US_STATES[state_code]}.")
 
     def states_along(self, points):
         """Return the names of the states that `points` pass through, in order, without repeats.
